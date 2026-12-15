@@ -34,7 +34,7 @@ const countColumns = (list: HTMLElement) => {
   return Math.max(1, columns.split(/\s+/).length);
 };
 
-const countVisibleItems = (list: HTMLElement) =>
+export const countVisibleItems = (list: HTMLElement) =>
   Array.from(list.children).filter((el) => getComputedStyle(el).display !== 'none').length;
 
 const initGrid = (ghostWrapper: HTMLElement, realList: HTMLElement) => {

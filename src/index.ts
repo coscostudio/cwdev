@@ -1,4 +1,5 @@
 import { initConnectTrigger } from './utils/connect-accordion';
+import { initProductCount } from './utils/product-count';
 import { initProductGrid, productGridStyles } from './utils/product-grid';
 import { initRelatedProducts } from './utils/related-products';
 import { touchCardStyles } from './utils/touch-cards';
@@ -182,6 +183,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Size the product grid's ghost cells to the real product count
   initProductGrid();
+
+  // Show the real number of products in the grid heading
+  initProductCount();
 
   // Animate product grid images after a short delay
   setTimeout(() => {
