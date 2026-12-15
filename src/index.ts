@@ -1,5 +1,6 @@
 import { initConnectTrigger } from './utils/connect-accordion';
 import { initProductGrid, productGridStyles } from './utils/product-grid';
+import { initRelatedProducts } from './utils/related-products';
 
 // Add styles to the document
 const style = document.createElement('style');
@@ -204,6 +205,9 @@ document.addEventListener('DOMContentLoaded', () => {
     },
   ];
 
+  // Related products lists every product: drop this page's product, fix links, show sold-out (before the slider mounts)
+  initRelatedProducts();
+
   // Initialize product images slider immediately
   splideConfigs.forEach((config) => {
     initSplide(config.selector, config.options, config.useAutoScroll);
@@ -225,5 +229,5 @@ document.addEventListener('DOMContentLoaded', () => {
       },
       false
     );
-  }, 500); // 500ms delay to allow Shopyflow to render
+  }, 500); // 500ms delay, kept from when StoreSynk rendered these slides
 });
