@@ -1,4 +1,5 @@
 import { initConnectTrigger } from './utils/connect-accordion';
+import { initProductGrid, productGridStyles } from './utils/product-grid';
 
 // Add styles to the document
 const style = document.createElement('style');
@@ -30,7 +31,7 @@ style.textContent = `
   .splide.product-images.images-loaded .image {
     opacity: 1;
   }
-`;
+${productGridStyles}`;
 document.head.appendChild(style);
 
 // Declare Splide types and global variable
@@ -176,6 +177,9 @@ function initSplide(selector: string, options: SplideOptions, useAutoScroll = fa
 document.addEventListener('DOMContentLoaded', () => {
   // Initialize the connect trigger animation
   initConnectTrigger();
+
+  // Size the product grid's ghost cells to the real product count
+  initProductGrid();
 
   // Animate product grid images after a short delay
   setTimeout(() => {

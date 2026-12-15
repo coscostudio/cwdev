@@ -6,6 +6,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Custom front-end code for the **CHASEWEST** storefront (chasewest.com). The site is built in **Webflow**. Products, cart and checkout come from **Shopify**, and **StoreSynk** (Shopyflow's new name) links Shopify to Webflow. This repo is a single esbuild-bundled script that runs on top of that markup. It was started from the Finsweet developer-starter template, so the README and `package.json` metadata are still the template's.
 
+## Domains
+
+- **Production:** https://www.chasewest.com/
+- **Staging:** https://chasewest-dev.webflow.io/ (the Webflow subdomain; publish here first to check a change before publishing to production)
+
+Both load the same head script, so a new tag reaches both once the Webflow head script points at it and the site is published to each domain.
+
 ## Commands
 
 ```bash
@@ -49,8 +56,9 @@ Selectors are Webflow class names, such as `.splide.product-images`, `.splide.re
 
 ## Code layout
 
-- `src/index.ts` is the entry point and the only esbuild entry (`bin/build.js` `ENTRY_POINTS`). On load it adds a `<style>` block for the fade-in states. On `DOMContentLoaded` it starts the footer "connect" toggle, the product grid fade-in and the Splide sliders. `initSplide` builds missing `.splide__track` and `.splide__list` wrappers when Webflow markup doesn't include them. It also adds click-to-go on slides for every slider except related products.
-- `src/utils/` holds feature modules, such as `connect-accordion.ts`, which is the footer connect show/hide with scroll. Import them with the `$utils/*` path alias. `greet.ts` is unused template code.
+- `src/index.ts` is the entry point and the only esbuild entry (`bin/build.js` `ENTRY_POINTS`). On load it adds a `<style>` block for the fade-in states and the grid ghost. On `DOMContentLoaded` it starts the footer "connect" toggle, the product grid ghost sizing, the product grid fade-in and the Splide sliders. `initSplide` builds missing `.splide__track` and `.splide__list` wrappers when Webflow markup doesn't include them. It also adds click-to-go on slides for every slider except related products.
+- `src/utils/` holds feature modules, such as `connect-accordion.ts`, which is the footer connect show/hide with scroll, and `product-grid.ts`, which sizes the product grid's ghost layer (see below). Import them with the `$utils/*` path alias. `greet.ts` is unused template code.
+- **Product grid lines:** the 1px lines are the `.collection` background showing through the gaps in `.product-list`. Empty slots in the last row would show as solid blocks, so Webflow has a second list, `.collection-list-wrapper.gridghost`, of blank cells behind the real one. `product-grid.ts` rebuilds the ghost cells to fill exactly the rows the real grid uses (it re-counts on resize and on StoreSynk re-renders) and anchors the ghost to `.collection` so it can't hang past the grid. The ghost cells in the Designer serve only as a class template.
 - To add a second bundled file, add it to `ENTRY_POINTS` in `bin/build.js`.
 
 ## Webflow MCP
