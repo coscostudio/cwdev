@@ -1,6 +1,7 @@
 import { initConnectTrigger } from './utils/connect-accordion';
 import { initProductGrid, productGridStyles } from './utils/product-grid';
 import { initRelatedProducts } from './utils/related-products';
+import { touchCardStyles } from './utils/touch-cards';
 
 // Add styles to the document
 const style = document.createElement('style');
@@ -32,7 +33,7 @@ style.textContent = `
   .splide.product-images.images-loaded .image {
     opacity: 1;
   }
-${productGridStyles}`;
+${productGridStyles}${touchCardStyles}`;
 document.head.appendChild(style);
 
 // Declare Splide types and global variable
