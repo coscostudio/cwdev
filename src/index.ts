@@ -2,7 +2,7 @@ import { initConnectTrigger } from './utils/connect-accordion';
 import { initProductCount } from './utils/product-count';
 import { initProductGrid, productGridStyles } from './utils/product-grid';
 import { initRelatedProducts } from './utils/related-products';
-import { touchCardStyles } from './utils/touch-cards';
+import { initTouchCards, touchCardStyles } from './utils/touch-cards';
 
 // Add styles to the document
 const style = document.createElement('style');
@@ -186,6 +186,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Show the real number of products in the grid heading
   initProductCount();
+
+  // Product cards on touch screens: show title on touch, open reliably on tap
+  initTouchCards();
 
   // Animate product grid images after a short delay
   setTimeout(() => {

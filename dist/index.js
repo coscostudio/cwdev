@@ -1,4 +1,99 @@
-"use strict";(()=>{var g=()=>{let e=document.querySelector(".connect-trigger"),t=document.querySelector(".footer-connect-wrapper"),o=e?.querySelector(".connect-icon"),n=document.querySelector(".footer-main-wrapper");if(!e||!t){console.warn("Connect trigger or wrapper not found");return}let i=!1;t.style.opacity="0",t.style.display="none",t.style.transition="opacity 0.4s ease-out",o&&(o.style.transition="transform 0.3s ease-out");let s=()=>{t.style.display="flex",t.offsetHeight,t.style.opacity="1",o&&(o.style.transform="rotate(45deg)"),requestAnimationFrame(()=>{let u=t.getBoundingClientRect().top+window.pageYOffset-20;window.scrollTo({top:u,behavior:"smooth"})}),i=!0},a=()=>{t.style.opacity="0",o&&(o.style.transform="rotate(0deg)");let c=(n?n.getBoundingClientRect():e.getBoundingClientRect()).bottom+window.pageYOffset,u=window.innerHeight,l=c-u;window.scrollTo({top:Math.max(0,l),behavior:"smooth"}),setTimeout(()=>{t.style.display="none"},400),i=!1};e.addEventListener("click",d=>{d.preventDefault(),i?a():s()})};var O=".collection-list-wrapper.gridghost",q=".collection-list-wrapper.w-dyn-list .product-list",h=`
+"use strict";
+(() => {
+  // bin/live-reload.js
+  var liveReloadScript = document.currentScript;
+  var liveReloadUrl = liveReloadScript instanceof HTMLScriptElement && liveReloadScript.src ? new URL(liveReloadScript.src) : new URL(`${"http://localhost:3000"}/index.js`);
+  if (liveReloadUrl.hostname.endsWith(".trycloudflare.com")) {
+    let lastBundle;
+    const poll = async () => {
+      try {
+        const response = await fetch(liveReloadUrl.href, { cache: "no-store" });
+        const bundle = await response.text();
+        if (lastBundle !== void 0 && bundle !== lastBundle) {
+          location.reload();
+          return;
+        }
+        lastBundle = bundle;
+      } catch {
+      }
+      setTimeout(poll, 1e3);
+    };
+    poll();
+  } else {
+    new EventSource(`${liveReloadUrl.origin}/esbuild`).addEventListener(
+      "change",
+      () => location.reload()
+    );
+  }
+
+  // src/utils/connect-accordion.ts
+  var initConnectTrigger = () => {
+    const connectTrigger = document.querySelector(".connect-trigger");
+    const connectWrapper = document.querySelector(".footer-connect-wrapper");
+    const connectIcon = connectTrigger?.querySelector(".connect-icon");
+    const mainFooter = document.querySelector(".footer-main-wrapper");
+    if (!connectTrigger || !connectWrapper) {
+      console.warn("Connect trigger or wrapper not found");
+      return;
+    }
+    let isVisible = false;
+    connectWrapper.style.opacity = "0";
+    connectWrapper.style.display = "none";
+    connectWrapper.style.transition = "opacity 0.4s ease-out";
+    if (connectIcon) {
+      connectIcon.style.transition = "transform 0.3s ease-out";
+    }
+    const showConnect = () => {
+      connectWrapper.style.display = "flex";
+      connectWrapper.offsetHeight;
+      connectWrapper.style.opacity = "1";
+      if (connectIcon) {
+        connectIcon.style.transform = "rotate(45deg)";
+      }
+      requestAnimationFrame(() => {
+        const elementPosition = connectWrapper.getBoundingClientRect().top + window.pageYOffset;
+        const offset = 20;
+        const targetPosition = elementPosition - offset;
+        window.scrollTo({
+          top: targetPosition,
+          behavior: "smooth"
+        });
+      });
+      isVisible = true;
+    };
+    const hideConnect = () => {
+      connectWrapper.style.opacity = "0";
+      if (connectIcon) {
+        connectIcon.style.transform = "rotate(0deg)";
+      }
+      const mainFooterRect = mainFooter ? mainFooter.getBoundingClientRect() : connectTrigger.getBoundingClientRect();
+      const mainFooterBottom = mainFooterRect.bottom + window.pageYOffset;
+      const viewportHeight = window.innerHeight;
+      const targetScrollPosition = mainFooterBottom - viewportHeight;
+      window.scrollTo({
+        top: Math.max(0, targetScrollPosition),
+        // Don't scroll past top of page
+        behavior: "smooth"
+      });
+      setTimeout(() => {
+        connectWrapper.style.display = "none";
+      }, 400);
+      isVisible = false;
+    };
+    connectTrigger.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (isVisible) {
+        hideConnect();
+      } else {
+        showConnect();
+      }
+    });
+  };
+
+  // src/utils/product-grid.ts
+  var GHOST_SELECTOR = ".collection-list-wrapper.gridghost";
+  var REAL_LIST_SELECTOR = ".collection-list-wrapper.w-dyn-list .product-list";
+  var productGridStyles = `
   /* Anchor the ghost grid to the collection so it is clipped to the real grid's height */
   .collection {
     position: relative;
@@ -8,14 +103,254 @@
     left: 0;
     pointer-events: none;
   }
-`,M=e=>{let t=getComputedStyle(e).gridTemplateColumns.trim();return!t||t==="none"?1:Math.max(1,t.split(/\s+/).length)},f=e=>Array.from(e.children).filter(t=>getComputedStyle(t).display!=="none").length,A=(e,t)=>{let o=e.querySelector(".product-list");if(!o)return;let n=o.querySelector(".product-item"),i=n?n.cloneNode(!1):Object.assign(document.createElement("div"),{className:"product-container-2 product-item"});i.classList.remove("extra"),i.removeAttribute("id");let s=-1,a=()=>{let u=f(t),l=M(t),r=Math.ceil(u/l)*l;if(r===s)return;s=r;let p=document.createDocumentFragment();for(let m=0;m<r;m+=1)p.appendChild(i.cloneNode(!1));o.replaceChildren(p)},d=0,c=()=>{d||(d=requestAnimationFrame(()=>{d=0,a()}))};a(),new ResizeObserver(c).observe(t),new MutationObserver(c).observe(t,{childList:!0,subtree:!0,attributes:!0,attributeFilter:["style","class"]})},y=()=>{document.querySelectorAll(O).forEach(e=>{let t=e.parentElement?.querySelector(q);t&&A(e,t)})};var H=".collection-list-wrapper.w-dyn-list .product-list",P=".shop-heading-wrapper h1",_=e=>`${e} ${e===1?"Product":"Products"}`,E=()=>{let e=document.querySelector(H),t=document.querySelector(P);if(!e||!t)return;let o=()=>{let s=_(f(e));t.textContent!==s&&(t.textContent=s)},n=0,i=()=>{n||(n=requestAnimationFrame(()=>{n=0,o()}))};o(),new MutationObserver(i).observe(e,{childList:!0,subtree:!0,attributes:!0,attributeFilter:["style","class"]})};var b=".splide.related-products",S=`${b} .splide__slide`,R=".addtl-details-item",I="[data-related-price]",k="/products/",F="Sold Out",T=e=>e.replace(/\/+$/,"")||"/",$=e=>{let t=e.querySelector("a[href]")?.getAttribute("href");return!t||t==="#"?null:T(new URL(t,window.location.origin).pathname)},D=(e,t,o)=>{let n=e.getAttribute("sf-product");return t&&n?n===t:$(e)===o},G=e=>{let t=e.getAttribute("data-product-slug");t&&e.querySelectorAll("a").forEach(o=>{let n=o.getAttribute("href");(!n||n==="#")&&o.setAttribute("href",`${k}${t}`)})},C=e=>{let t=e.querySelector(I);if(!t)return;t.dataset.originalPrice===void 0&&(t.dataset.originalPrice=t.textContent??"");let n=e.hasAttribute("sf-out-of-stock")||e.classList.contains("sf-out-of-stock")?F:t.dataset.originalPrice;t.textContent!==n&&(t.textContent=n)},w=()=>{let e=document.querySelector(b);if(!e)return;let t=e.closest("[sf-product]")?.getAttribute("sf-product")??null,o=T(window.location.pathname);document.querySelectorAll(S).forEach(s=>{if(D(s,t,o)){s.remove();return}G(s),C(s)});let n=document.querySelectorAll(S);if(!n.length){let s=e.closest(R)??e;s.style.display="none";return}let i=new MutationObserver(s=>{s.forEach(a=>C(a.target))});n.forEach(s=>i.observe(s,{attributes:!0,attributeFilter:["sf-out-of-stock","class"]}))};var L=`
+`;
+  var countColumns = (list) => {
+    const columns = getComputedStyle(list).gridTemplateColumns.trim();
+    if (!columns || columns === "none") return 1;
+    return Math.max(1, columns.split(/\s+/).length);
+  };
+  var countVisibleItems = (list) => Array.from(list.children).filter((el) => getComputedStyle(el).display !== "none").length;
+  var initGrid = (ghostWrapper, realList) => {
+    const ghostList = ghostWrapper.querySelector(".product-list");
+    if (!ghostList) return;
+    const templateSource = ghostList.querySelector(".product-item");
+    const template = templateSource ? templateSource.cloneNode(false) : Object.assign(document.createElement("div"), {
+      className: "product-container-2 product-item"
+    });
+    template.classList.remove("extra");
+    template.removeAttribute("id");
+    let lastCount = -1;
+    const update = () => {
+      const items = countVisibleItems(realList);
+      const columns = countColumns(realList);
+      const cells = Math.ceil(items / columns) * columns;
+      if (cells === lastCount) return;
+      lastCount = cells;
+      const fragment = document.createDocumentFragment();
+      for (let i = 0; i < cells; i += 1) {
+        fragment.appendChild(template.cloneNode(false));
+      }
+      ghostList.replaceChildren(fragment);
+    };
+    let frame = 0;
+    const scheduleUpdate = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        update();
+      });
+    };
+    update();
+    new ResizeObserver(scheduleUpdate).observe(realList);
+    new MutationObserver(scheduleUpdate).observe(realList, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["style", "class"]
+    });
+  };
+  var initProductGrid = () => {
+    document.querySelectorAll(GHOST_SELECTOR).forEach((ghostWrapper) => {
+      const realList = ghostWrapper.parentElement?.querySelector(REAL_LIST_SELECTOR);
+      if (realList) initGrid(ghostWrapper, realList);
+    });
+  };
+
+  // src/utils/product-count.ts
+  var LIST_SELECTOR = ".collection-list-wrapper.w-dyn-list .product-list";
+  var HEADING_SELECTOR = ".shop-heading-wrapper h1";
+  var formatCount = (count) => `${count} ${count === 1 ? "Product" : "Products"}`;
+  var initProductCount = () => {
+    const list = document.querySelector(LIST_SELECTOR);
+    const heading = document.querySelector(HEADING_SELECTOR);
+    if (!list || !heading) return;
+    const update = () => {
+      const text = formatCount(countVisibleItems(list));
+      if (heading.textContent !== text) heading.textContent = text;
+    };
+    let frame = 0;
+    const scheduleUpdate = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        update();
+      });
+    };
+    update();
+    new MutationObserver(scheduleUpdate).observe(list, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["style", "class"]
+    });
+  };
+
+  // src/utils/related-products.ts
+  var SLIDER_SELECTOR = ".splide.related-products";
+  var SLIDE_SELECTOR = `${SLIDER_SELECTOR} .splide__slide`;
+  var SECTION_SELECTOR = ".addtl-details-item";
+  var PAGE_PRODUCT_SELECTOR = ".product-wrapper[sf-product]";
+  var PRICE_SELECTOR = "[data-related-price]";
+  var PRODUCT_PATH = "/products/";
+  var SOLD_OUT_TEXT = "Sold Out";
+  var STORESYNK_WAIT_MS = 2e4;
+  var STORESYNK_POLL_MS = 250;
+  var normalizePath = (path) => path.replace(/\/+$/, "") || "/";
+  var getSlideId = (slide) => slide.getAttribute("data-product-id") || slide.getAttribute("sf-product");
+  var getSlidePath = (slide) => {
+    const href = slide.querySelector("a[href]")?.getAttribute("href");
+    if (!href || href === "#") return null;
+    return normalizePath(new URL(href, window.location.origin).pathname);
+  };
+  var isCurrentProduct = (slide, currentId, currentPath) => {
+    const slideId = getSlideId(slide);
+    if (currentId && slideId) return slideId === currentId;
+    return getSlidePath(slide) === currentPath;
+  };
+  var fixSlideLink = (slide) => {
+    const slug = slide.getAttribute("data-product-slug");
+    if (!slug) return;
+    slide.querySelectorAll("a").forEach((link) => {
+      const href = link.getAttribute("href");
+      if (!href || href === "#") link.setAttribute("href", `${PRODUCT_PATH}${slug}`);
+    });
+  };
+  var setSoldOut = (slide, soldOut) => {
+    const price = slide.querySelector(PRICE_SELECTOR);
+    if (!price) return;
+    if (price.dataset.originalPrice === void 0)
+      price.dataset.originalPrice = price.textContent ?? "";
+    const text = soldOut ? SOLD_OUT_TEXT : price.dataset.originalPrice;
+    if (price.textContent !== text) price.textContent = text;
+  };
+  var waitForStoreSynk = async () => {
+    for (let waited = 0; waited < STORESYNK_WAIT_MS; waited += STORESYNK_POLL_MS) {
+      const fetchProduct = window.Shopyflow?.fetchProduct;
+      if (fetchProduct) return fetchProduct.bind(window.Shopyflow);
+      await new Promise((resolve) => setTimeout(resolve, STORESYNK_POLL_MS));
+    }
+    return null;
+  };
+  var isSoldOut = (product) => {
+    const variants = product?.variants ?? [];
+    return variants.length > 0 && variants.every((variant) => variant.availableForSale === false);
+  };
+  var syncSoldOut = async (slides) => {
+    const fetchProduct = await waitForStoreSynk();
+    if (!fetchProduct) return;
+    await Promise.allSettled(
+      slides.map(async (slide) => {
+        const id = getSlideId(slide);
+        if (!id) return;
+        setSoldOut(slide, isSoldOut(await fetchProduct(id)));
+      })
+    );
+  };
+  var initRelatedProducts = () => {
+    const slider = document.querySelector(SLIDER_SELECTOR);
+    if (!slider) return;
+    const pageProduct = slider.closest("[sf-product]") ?? document.querySelector(PAGE_PRODUCT_SELECTOR);
+    const currentId = pageProduct?.getAttribute("sf-product") ?? null;
+    const currentPath = normalizePath(window.location.pathname);
+    document.querySelectorAll(SLIDE_SELECTOR).forEach((slide) => {
+      if (isCurrentProduct(slide, currentId, currentPath)) {
+        slide.remove();
+        return;
+      }
+      fixSlideLink(slide);
+    });
+    const slides = Array.from(document.querySelectorAll(SLIDE_SELECTOR));
+    if (!slides.length) {
+      const section = slider.closest(SECTION_SELECTOR) ?? slider;
+      section.style.display = "none";
+      return;
+    }
+    syncSoldOut(slides);
+  };
+
+  // src/utils/touch-cards.ts
+  var CARD_SELECTOR = ".product-container-2, .product-card";
+  var LINK_SELECTOR = "a.product-info-section-2[href]";
+  var TOUCHED_CLASS = "is-touched";
+  var REVEAL_DELAY_MS = 80;
+  var MOVE_TOLERANCE_PX = 10;
+  var SCROLL_SETTLE_MS = 150;
+  var touchCardStyles = `
+  .${TOUCHED_CLASS} .product-info-section-2 {
+    opacity: 1;
+  }
   @media (hover: none) {
+    /* Resting a thumb on a card shows its title instead of iOS's link preview or text selection */
     .product-info-section-2 {
-      display: flex !important;
-      opacity: 0 !important;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
     }
   }
-`;var x=document.createElement("style");x.textContent=`
+`;
+  var initTouchCards = () => {
+    let active = null;
+    let lastScroll = 0;
+    const release = () => {
+      if (!active) return;
+      window.clearTimeout(active.timer);
+      active.card.classList.remove(TOUCHED_CLASS);
+      active = null;
+    };
+    const onScroll = () => {
+      lastScroll = performance.now();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true, capture: true });
+    document.addEventListener(
+      "touchstart",
+      (event) => {
+        release();
+        if (event.touches.length !== 1) return;
+        if (performance.now() - lastScroll < SCROLL_SETTLE_MS) return;
+        const { target } = event;
+        if (!(target instanceof Element)) return;
+        const card = target.closest(CARD_SELECTOR);
+        const link = card?.querySelector(LINK_SELECTOR);
+        if (!card || !link) return;
+        const [touch] = event.touches;
+        const timer = window.setTimeout(() => card.classList.add(TOUCHED_CLASS), REVEAL_DELAY_MS);
+        active = { card, link, x: touch.clientX, y: touch.clientY, timer };
+      },
+      { passive: true }
+    );
+    document.addEventListener(
+      "touchmove",
+      (event) => {
+        if (!active) return;
+        const [touch] = event.touches;
+        if (Math.hypot(touch.clientX - active.x, touch.clientY - active.y) > MOVE_TOLERANCE_PX) {
+          release();
+        }
+      },
+      { passive: true }
+    );
+    document.addEventListener("touchcancel", release, { passive: true });
+    document.addEventListener(
+      "touchend",
+      (event) => {
+        if (!active) return;
+        const { card, link, timer } = active;
+        window.clearTimeout(timer);
+        active = null;
+        event.preventDefault();
+        card.classList.add(TOUCHED_CLASS);
+        window.location.assign(link.href);
+      },
+      { passive: false }
+    );
+    window.addEventListener("pageshow", () => {
+      document.querySelectorAll(`.${TOUCHED_CLASS}`).forEach((el) => el.classList.remove(TOUCHED_CLASS));
+    });
+  };
+
+  // src/index.ts
+  var style = document.createElement("style");
+  style.textContent = `
   .splide.related-products {
     opacity: 0;
     visibility: hidden;
@@ -43,4 +378,126 @@
   .splide.product-images.images-loaded .image {
     opacity: 1;
   }
-${h}${L}`;document.head.appendChild(x);function N(){let e=document.querySelectorAll(".product-image-thumbnail");e.length&&e.forEach((t,o)=>{setTimeout(()=>{t.classList.add("fade-in")},o*50)})}function U(){let e=document.querySelector(".splide.product-images");e&&setTimeout(()=>{e.classList.add("images-loaded")},150)}function v(e,t,o=!1){let n=document.querySelectorAll(e);n.length&&n.forEach((i,s)=>{let a=`${e.replace(/\./g,"")}-${s}`;if(i.setAttribute("id",a),!i.querySelector(".splide__track")){console.error(`Splide track element missing for ${e}. Creating it.`);let r=document.createElement("div");for(r.className="splide__track";i.firstChild;)r.appendChild(i.firstChild);i.appendChild(r)}let c=i.querySelector(".splide__track"),u=c?.querySelector(".splide__list");if(c&&!u){console.error(`Splide list element missing for ${e}. Creating it.`);let r=document.createElement("div");for(r.className="splide__list";c.firstChild;)r.appendChild(c.firstChild);c.appendChild(r)}let l=new window.Splide(i,{...t});l.on("mounted",()=>{if(e===".splide.related-products"){requestAnimationFrame(()=>{i.classList.add("is-visible")});return}if(e===".splide.product-images"&&setTimeout(()=>{U()},100),l.Components&&l.Components.Elements){let{slides:r}=l.Components.Elements;r.forEach((p,m)=>{p.addEventListener("click",()=>{l.go(m)})})}}),o&&window.splide?.Extensions?l.mount(window.splide.Extensions):l.mount()})}document.addEventListener("DOMContentLoaded",()=>{g(),y(),E(),setTimeout(()=>{N()},400);let e=[{selector:".splide.product-images",options:{type:"slide",autoWidth:!0,gap:"0px",arrows:!1,pagination:!1,drag:"free",focus:"left",snap:!0},useAutoScroll:!1}];w(),e.forEach(t=>{v(t.selector,t.options,t.useAutoScroll)}),setTimeout(()=>{v(".splide.related-products",{type:"slide",autoWidth:!0,gap:"0px",arrows:!1,pagination:!1,drag:"free",focus:"left",snap:!0},!1)},500)});})();
+${productGridStyles}${touchCardStyles}`;
+  document.head.appendChild(style);
+  function animateProductGridImages() {
+    const productImages = document.querySelectorAll(".product-image-thumbnail");
+    if (!productImages.length) return;
+    productImages.forEach((image, index) => {
+      setTimeout(() => {
+        image.classList.add("fade-in");
+      }, index * 50);
+    });
+  }
+  function animateProductSliderImages() {
+    const productSlider = document.querySelector(".splide.product-images");
+    if (!productSlider) return;
+    setTimeout(() => {
+      productSlider.classList.add("images-loaded");
+    }, 150);
+  }
+  function initSplide(selector, options, useAutoScroll = false) {
+    const splideElements = document.querySelectorAll(selector);
+    if (!splideElements.length) return;
+    splideElements.forEach((element, index) => {
+      const uniqueId = `${selector.replace(/\./g, "")}-${index}`;
+      element.setAttribute("id", uniqueId);
+      const track = element.querySelector(".splide__track");
+      if (!track) {
+        console.error(`Splide track element missing for ${selector}. Creating it.`);
+        const trackElement = document.createElement("div");
+        trackElement.className = "splide__track";
+        while (element.firstChild) {
+          trackElement.appendChild(element.firstChild);
+        }
+        element.appendChild(trackElement);
+      }
+      const track2 = element.querySelector(".splide__track");
+      const list = track2?.querySelector(".splide__list");
+      if (track2 && !list) {
+        console.error(`Splide list element missing for ${selector}. Creating it.`);
+        const listElement = document.createElement("div");
+        listElement.className = "splide__list";
+        while (track2.firstChild) {
+          listElement.appendChild(track2.firstChild);
+        }
+        track2.appendChild(listElement);
+      }
+      const splide = new window.Splide(element, {
+        ...options
+      });
+      splide.on("mounted", () => {
+        if (selector === ".splide.related-products") {
+          requestAnimationFrame(() => {
+            element.classList.add("is-visible");
+          });
+          return;
+        }
+        if (selector === ".splide.product-images") {
+          setTimeout(() => {
+            animateProductSliderImages();
+          }, 100);
+        }
+        if (splide.Components && splide.Components.Elements) {
+          const { slides } = splide.Components.Elements;
+          slides.forEach((slide, slideIndex) => {
+            slide.addEventListener("click", () => {
+              splide.go(slideIndex);
+            });
+          });
+        }
+      });
+      if (useAutoScroll && window.splide?.Extensions) {
+        splide.mount(window.splide.Extensions);
+      } else {
+        splide.mount();
+      }
+    });
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    initConnectTrigger();
+    initProductGrid();
+    initProductCount();
+    initTouchCards();
+    setTimeout(() => {
+      animateProductGridImages();
+    }, 400);
+    const splideConfigs = [
+      {
+        selector: ".splide.product-images",
+        options: {
+          type: "slide",
+          autoWidth: true,
+          gap: "0px",
+          arrows: false,
+          pagination: false,
+          drag: "free",
+          focus: "left",
+          snap: true
+        },
+        useAutoScroll: false
+      }
+    ];
+    initRelatedProducts();
+    splideConfigs.forEach((config) => {
+      initSplide(config.selector, config.options, config.useAutoScroll);
+    });
+    setTimeout(() => {
+      initSplide(
+        ".splide.related-products",
+        {
+          type: "slide",
+          autoWidth: true,
+          gap: "0px",
+          arrows: false,
+          pagination: false,
+          drag: "free",
+          focus: "left",
+          snap: true
+        },
+        false
+      );
+    }, 500);
+  });
+})();
+//# sourceMappingURL=index.js.map
