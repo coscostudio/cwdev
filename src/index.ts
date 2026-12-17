@@ -1,6 +1,7 @@
 import { initConnectTrigger } from './utils/connect-accordion';
 import { initProductCount } from './utils/product-count';
 import { initProductGrid, productGridStyles } from './utils/product-grid';
+import { sortProductGrid } from './utils/product-sort';
 import { initRelatedProducts } from './utils/related-products';
 import { initTouchCards, touchCardStyles } from './utils/touch-cards';
 
@@ -180,6 +181,9 @@ function initSplide(selector: string, options: SplideOptions, useAutoScroll = fa
 document.addEventListener('DOMContentLoaded', () => {
   // Initialize the connect trigger animation
   initConnectTrigger();
+
+  // Put the grid in the sort dropdown's order now, so StoreSynk's later sort doesn't move cards
+  sortProductGrid();
 
   // Size the product grid's ghost cells to the real product count
   initProductGrid();

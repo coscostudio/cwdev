@@ -185,12 +185,48 @@
     });
   };
 
+  // src/utils/product-sort.ts
+  var LIST_SELECTOR2 = "[sf-collection] [sf-list]";
+  var SORT_SELECTOR = "[sf-sort]";
+  var PRICE_SELECTOR = "[sf-show-price], .card-price-wrapper .product-card-text";
+  var PRICE_SORTS = {
+    "PRICE:asc": 1,
+    "PRICE:desc": -1
+  };
+  var readPrice = (item) => {
+    const price = item.querySelector(PRICE_SELECTOR);
+    const text = price?.dataset.originalPrice ?? price?.textContent ?? "";
+    const value = parseFloat(text.replace(/[^0-9.]/g, ""));
+    return Number.isNaN(value) ? null : value;
+  };
+  var sortProductGrid = () => {
+    const list = document.querySelector(LIST_SELECTOR2);
+    const select = document.querySelector(SORT_SELECTOR);
+    if (!list || !select) return;
+    const direction = PRICE_SORTS[select.value];
+    if (!direction) return;
+    const items = Array.from(list.children).map((item, index) => ({
+      item,
+      index,
+      price: readPrice(item)
+    }));
+    const sorted = [...items].sort((a, b) => {
+      if (a.price === null || b.price === null) {
+        if (a.price === b.price) return a.index - b.index;
+        return a.price === null ? 1 : -1;
+      }
+      return (a.price - b.price) * direction || a.index - b.index;
+    });
+    if (sorted.every(({ item }, i) => item === items[i].item)) return;
+    list.append(...sorted.map(({ item }) => item));
+  };
+
   // src/utils/related-products.ts
   var SLIDER_SELECTOR = ".splide.related-products";
   var SLIDE_SELECTOR = `${SLIDER_SELECTOR} .splide__slide`;
   var SECTION_SELECTOR = ".addtl-details-item";
   var PAGE_PRODUCT_SELECTOR = ".product-wrapper[sf-product]";
-  var PRICE_SELECTOR = "[data-related-price]";
+  var PRICE_SELECTOR2 = "[data-related-price]";
   var PRODUCT_PATH = "/products/";
   var SOLD_OUT_TEXT = "Sold Out";
   var STORESYNK_WAIT_MS = 2e4;
@@ -216,7 +252,7 @@
     });
   };
   var setSoldOut = (slide, soldOut) => {
-    const price = slide.querySelector(PRICE_SELECTOR);
+    const price = slide.querySelector(PRICE_SELECTOR2);
     if (!price) return;
     if (price.dataset.originalPrice === void 0)
       price.dataset.originalPrice = price.textContent ?? "";
@@ -456,6 +492,7 @@ ${productGridStyles}${touchCardStyles}`;
   }
   document.addEventListener("DOMContentLoaded", () => {
     initConnectTrigger();
+    sortProductGrid();
     initProductGrid();
     initProductCount();
     initTouchCards();
